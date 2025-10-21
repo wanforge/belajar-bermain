@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Algoritma Sorting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        select, input, button {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        button {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #2a5298;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .visualization {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            min-height: 400px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .bar {
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s;
+            position: relative;
+            min-width: 8px;
+        }
+
+        .bar.comparing {
+            background: linear-gradient(to top, #ffd700, #ffa500);
+        }
+
+        .bar.swapping {
+            background: linear-gradient(to top, #ff6b6b, #ee5a6f);
+        }
+
+        .bar.sorted {
+            background: linear-gradient(to top, #51cf66, #37b24d);
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #1e3c72;
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .info {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #1e3c72;
+        }
+
+        .info h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .info p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .complexity {
+            display: inline-block;
+            background: #fff3cd;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Visualisasi Algoritma Sorting</h1>
+        <p class="subtitle">Kuliah - Algoritma dan Struktur Data</p>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="algorithm">Algoritma</label>
+                <select id="algorithm">
+                    <option value="bubble">Bubble Sort</option>
+                    <option value="selection">Selection Sort</option>
+                    <option value="insertion">Insertion Sort</option>
+                    <option value="quick">Quick Sort</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="arraySize">Jumlah Elemen</label>
+                <input type="number" id="arraySize" min="5" max="50" value="20">
+            </div>
+
+            <div class="control-group">
+                <label for="speed">Kecepatan</label>
+                <select id="speed">
+                    <option value="1000">Lambat</option>
+                    <option value="500" selected>Sedang</option>
+                    <option value="100">Cepat</option>
+                    <option value="10">Sangat Cepat</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>&nbsp;</label>
+                <button onclick="generateArray()">Generate Array Baru</button>
+            </div>
+
+            <div class="control-group">
+                <label>&nbsp;</label>
+                <button id="startBtn" onclick="startSorting()">Mulai Sorting</button>
+            </div>
+
+            <div class="control-group">
+                <label>&nbsp;</label>
+                <button id="stopBtn" onclick="stopSorting()" disabled>Stop</button>
+            </div>
+        </div>
+
+        <div class="visualization" id="visualization"></div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Perbandingan</div>
+                <div class="stat-value" id="comparisons">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pertukaran</div>
+                <div class="stat-value" id="swaps">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Waktu (ms)</div>
+                <div class="stat-value" id="time">0</div>
+            </div>
+        </div>
+
+        <div class="info" id="algorithmInfo"></div>
+    </div>
+
+    <script>
+        let array = [];
+        let isSorting = false;
+        let shouldStop = false;
+        let comparisons = 0;
+        let swaps = 0;
+        let startTime = 0;
+
+        const algorithmInfo = {
+            bubble: {
+                name: 'Bubble Sort',
+                description: 'Membandingkan pasangan elemen bersebelahan dan menukarnya jika dalam urutan yang salah. Proses diulang hingga tidak ada lagi pertukaran.',
+                timeComplexity: 'O(n²)',
+                spaceComplexity: 'O(1)',
+                bestCase: 'O(n)',
+                worstCase: 'O(n²)'
+            },
+            selection: {
+                name: 'Selection Sort',
+                description: 'Mencari elemen terkecil dan menempatkannya di posisi yang benar. Ulangi untuk elemen berikutnya.',
+                timeComplexity: 'O(n²)',
+                spaceComplexity: 'O(1)',
+                bestCase: 'O(n²)',
+                worstCase: 'O(n²)'
+            },
+            insertion: {
+                name: 'Insertion Sort',
+                description: 'Membangun sorted array satu elemen pada satu waktu dengan memasukkan elemen ke posisi yang tepat.',
+                timeComplexity: 'O(n²)',
+                spaceComplexity: 'O(1)',
+                bestCase: 'O(n)',
+                worstCase: 'O(n²)'
+            },
+            quick: {
+                name: 'Quick Sort',
+                description: 'Algoritma divide-and-conquer yang memilih pivot dan mempartisi array menjadi dua sub-array.',
+                timeComplexity: 'O(n log n)',
+                spaceComplexity: 'O(log n)',
+                bestCase: 'O(n log n)',
+                worstCase: 'O(n²)'
+            }
+        };
+
+        function generateArray() {
+            const size = parseInt(document.getElementById('arraySize').value);
+            array = Array.from({length: size}, () => Math.floor(Math.random() * 100) + 1);
+            comparisons = 0;
+            swaps = 0;
+            updateStats();
+            renderArray();
+            updateAlgorithmInfo();
+        }
+
+        function renderArray(comparingIndices = [], swappingIndices = [], sortedIndices = []) {
+            const container = document.getElementById('visualization');
+            container.innerHTML = '';
+            
+            const maxValue = Math.max(...array);
+            const barWidth = Math.max(8, Math.min(50, container.clientWidth / array.length - 4));
+            
+            array.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = `${(value / maxValue) * 300}px`;
+                bar.style.width = `${barWidth}px`;
+                
+                const valueLabel = document.createElement('div');
+                valueLabel.className = 'bar-value';
+                valueLabel.textContent = value;
+                bar.appendChild(valueLabel);
+                
+                if (sortedIndices.includes(index)) {
+                    bar.classList.add('sorted');
+                } else if (comparingIndices.includes(index)) {
+                    bar.classList.add('comparing');
+                } else if (swappingIndices.includes(index)) {
+                    bar.classList.add('swapping');
+                }
+                
+                container.appendChild(bar);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('comparisons').textContent = comparisons;
+            document.getElementById('swaps').textContent = swaps;
+            if (startTime) {
+                document.getElementById('time').textContent = Date.now() - startTime;
+            }
+        }
+
+        function updateAlgorithmInfo() {
+            const algo = document.getElementById('algorithm').value;
+            const info = algorithmInfo[algo];
+            document.getElementById('algorithmInfo').innerHTML = `
+                <h3>${info.name}</h3>
+                <p>${info.description}</p>
+                <p style="margin-top: 10px;">
+                    <strong>Kompleksitas:</strong><br>
+                    Waktu (rata-rata): <span class="complexity">${info.timeComplexity}</span>
+                    Best Case: <span class="complexity">${info.bestCase}</span>
+                    Worst Case: <span class="complexity">${info.worstCase}</span><br>
+                    Ruang: <span class="complexity">${info.spaceComplexity}</span>
+                </p>
+            `;
+        }
+
+        async function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function bubbleSort() {
+            const n = array.length;
+            for (let i = 0; i < n - 1; i++) {
+                if (shouldStop) return;
+                for (let j = 0; j < n - i - 1; j++) {
+                    if (shouldStop) return;
+                    comparisons++;
+                    updateStats();
+                    renderArray([j, j + 1]);
+                    await sleep(parseInt(document.getElementById('speed').value));
+                    
+                    if (array[j] > array[j + 1]) {
+                        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+                        swaps++;
+                        updateStats();
+                        renderArray([], [j, j + 1]);
+                        await sleep(parseInt(document.getElementById('speed').value));
+                    }
+                }
+                renderArray([], [], Array.from({length: n - i}, (_, k) => n - 1 - k));
+            }
+            renderArray([], [], Array.from({length: n}, (_, i) => i));
+        }
+
+        async function selectionSort() {
+            const n = array.length;
+            for (let i = 0; i < n - 1; i++) {
+                if (shouldStop) return;
+                let minIdx = i;
+                for (let j = i + 1; j < n; j++) {
+                    if (shouldStop) return;
+                    comparisons++;
+                    updateStats();
+                    renderArray([minIdx, j], [], Array.from({length: i}, (_, k) => k));
+                    await sleep(parseInt(document.getElementById('speed').value));
+                    
+                    if (array[j] < array[minIdx]) {
+                        minIdx = j;
+                    }
+                }
+                if (minIdx !== i) {
+                    [array[i], array[minIdx]] = [array[minIdx], array[i]];
+                    swaps++;
+                    updateStats();
+                    renderArray([], [i, minIdx], Array.from({length: i}, (_, k) => k));
+                    await sleep(parseInt(document.getElementById('speed').value));
+                }
+            }
+            renderArray([], [], Array.from({length: n}, (_, i) => i));
+        }
+
+        async function insertionSort() {
+            const n = array.length;
+            for (let i = 1; i < n; i++) {
+                if (shouldStop) return;
+                let key = array[i];
+                let j = i - 1;
+                
+                while (j >= 0 && array[j] > key) {
+                    if (shouldStop) return;
+                    comparisons++;
+                    updateStats();
+                    renderArray([j, j + 1], [], Array.from({length: i}, (_, k) => k));
+                    await sleep(parseInt(document.getElementById('speed').value));
+                    
+                    array[j + 1] = array[j];
+                    swaps++;
+                    updateStats();
+                    j--;
+                }
+                array[j + 1] = key;
+                renderArray([], [], Array.from({length: i + 1}, (_, k) => k));
+                await sleep(parseInt(document.getElementById('speed').value));
+            }
+            renderArray([], [], Array.from({length: n}, (_, i) => i));
+        }
+
+        async function quickSort(low = 0, high = array.length - 1, sorted = []) {
+            if (shouldStop || low >= high) return sorted;
+            
+            const pi = await partition(low, high);
+            sorted.push(pi);
+            
+            await quickSort(low, pi - 1, sorted);
+            await quickSort(pi + 1, high, sorted);
+            
+            return sorted;
+        }
+
+        async function partition(low, high) {
+            const pivot = array[high];
+            let i = low - 1;
+            
+            for (let j = low; j < high; j++) {
+                if (shouldStop) return i + 1;
+                comparisons++;
+                updateStats();
+                renderArray([j, high]);
+                await sleep(parseInt(document.getElementById('speed').value));
+                
+                if (array[j] < pivot) {
+                    i++;
+                    [array[i], array[j]] = [array[j], array[i]];
+                    swaps++;
+                    updateStats();
+                    renderArray([], [i, j]);
+                    await sleep(parseInt(document.getElementById('speed').value));
+                }
+            }
+            
+            [array[i + 1], array[high]] = [array[high], array[i + 1]];
+            swaps++;
+            updateStats();
+            renderArray([], [i + 1, high]);
+            await sleep(parseInt(document.getElementById('speed').value));
+            
+            return i + 1;
+        }
+
+        async function startSorting() {
+            if (isSorting) return;
+            
+            isSorting = true;
+            shouldStop = false;
+            comparisons = 0;
+            swaps = 0;
+            startTime = Date.now();
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            
+            const algo = document.getElementById('algorithm').value;
+            
+            try {
+                if (algo === 'bubble') {
+                    await bubbleSort();
+                } else if (algo === 'selection') {
+                    await selectionSort();
+                } else if (algo === 'insertion') {
+                    await insertionSort();
+                } else if (algo === 'quick') {
+                    await quickSort();
+                }
+            } catch (error) {
+                console.error(error);
+            }
+            
+            isSorting = false;
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+        }
+
+        function stopSorting() {
+            shouldStop = true;
+            isSorting = false;
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+        }
+
+        // Initialize
+        document.getElementById('algorithm').addEventListener('change', updateAlgorithmInfo);
+        generateArray();
+    </script>
+</body>
+</html>
